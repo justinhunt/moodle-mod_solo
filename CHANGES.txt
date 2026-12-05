@@ -1,3 +1,6 @@
+1.0.85 (Build 2026120500)
+- Fixed broken audio player toggle results page( Bootstrap 5 tags missing)
+
 1.0.84 (Build 2026111900)
 - Tightened permission checks on grading
 - Added an AI Manager setting: site admins can send the AI calls that evaluate student work to a local specified AI provider
