@@ -1,3 +1,6 @@
+1.0.86 (unreleased)
+- Removed the Google Fonts (Roboto) import and the unused transcript-editor styles, so the site no longer loads fonts from a CDN
+
 1.0.85 (Build 2026120500)
 - Fixed broken audio player toggle results page( Bootstrap 5 tags missing)
 
