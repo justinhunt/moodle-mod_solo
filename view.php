@@ -169,23 +169,33 @@ if ($startorcontinue) {
         // necessary for M3.3
         require_once($CFG->libdir . '/gradelib.php');
         $gradinginfo = grade_get_grades($moduleinstance->course, 'mod', 'solo', $moduleinstance->id, $USER->id);
+        // With "Hide grade" the student sees the feedback on their speech, but no score.
+        $hidegrade = $moduleinstance->starrating == constants::M_STAR_RATING_HIDE;
         if ($attempt && !empty($gradinginfo) && $attempt->grade != null) {
             $feedback = $attempt->feedback;
-            $starrating = $moduleinstance->starrating == constants::M_STAR_RATING_USE;
-            $graderesults = utils::display_studentgrade($context, $moduleinstance, $attempt, $gradinginfo, $starrating);
-            if ($attempt->manualgraded) {
-                $evaluator = get_string("teachereval", constants::M_COMPONENT);
+            if ($hidegrade) {
+                if (!empty($feedback)) {
+                    echo $attemptrenderer->show_teachercomments($feedback);
+                }
             } else {
-                $evaluator = get_string("autoeval", constants::M_COMPONENT);
+                $starrating = $moduleinstance->starrating == constants::M_STAR_RATING_USE;
+                $graderesults = utils::display_studentgrade($context, $moduleinstance, $attempt, $gradinginfo, $starrating);
+                if ($attempt->manualgraded) {
+                    $evaluator = get_string("teachereval", constants::M_COMPONENT);
+                } else {
+                    $evaluator = get_string("autoeval", constants::M_COMPONENT);
+                }
+                echo $attemptrenderer->show_teachereval($graderesults, $feedback, $evaluator);
             }
-            echo $attemptrenderer->show_teachereval($graderesults, $feedback, $evaluator);
             $autotranscriptready = true;
             $selftranscribe = utils::fetch_step_no($moduleinstance, constants::STEP_SELFTRANSCRIBE) !== false;
             echo $attemptrenderer->show_summarypassageandstats($moduleinstance, $attempt, $aidata, $stats, $autotranscriptready, $selftranscribe);
 
             // Manual grading.
         } else if ($attempt && !empty($gradinginfo) && !$moduleinstance->enableautograde) {
-            echo $attemptrenderer->show_waitingforteacher();
+            if (!$hidegrade) {
+                echo $attemptrenderer->show_waitingforteacher();
+            }
             $selftranscribe = utils::fetch_step_no($moduleinstance, constants::STEP_SELFTRANSCRIBE) !== false;
             $autotranscriptready = true;
             echo $attemptrenderer->show_summarypassageandstats($moduleinstance, $attempt, $aidata, $stats, $autotranscriptready, $selftranscribe);

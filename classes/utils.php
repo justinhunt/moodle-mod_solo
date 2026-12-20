@@ -2579,6 +2579,7 @@ class utils
         return [
             constants::M_STAR_RATING_USE => get_string('starrating_use', constants::M_COMPONENT),
             constants::M_STAR_RATING_NONE => get_string('starrating_none', constants::M_COMPONENT),
+            constants::M_STAR_RATING_HIDE => get_string('starrating_hide', constants::M_COMPONENT),
         ];
     }
 

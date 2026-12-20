@@ -187,6 +187,18 @@ class attempt_renderer extends \plugin_renderer_base {
         return $ret;
     }
 
+    /**
+     * Show the teacher's comments on an attempt without any grade.
+     *
+     * @param string $feedback the teacher's comments
+     * @return string HTML
+     */
+    public function show_teachercomments($feedback) {
+        $data = new \stdClass();
+        $data->feedback = $feedback;
+        return $this->output->render_from_template(constants::M_COMPONENT . '/summaryteacherevalcomments', $data);
+    }
+
     function show_waitingforteacher() {
         return $this->output->render_from_template(constants::M_COMPONENT . '/waitingforteacher', []);
     }
