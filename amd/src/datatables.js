@@ -1,4 +1,4 @@
-define(['jquery','core/log','https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js'], function($,log, datatables) {
+define(['jquery', 'core/log', 'mod_solo/external/datatables'], function($, log) {
     "use strict"; // jshint ;_;
 
 /*

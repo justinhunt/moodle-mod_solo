@@ -67,6 +67,8 @@ if($config->enablesetuptab){
 }
 
 $PAGE->requires->jquery();
+// DataTables CSS is shipped with the plugin rather than loaded from a CDN.
+$PAGE->requires->css(new \moodle_url('/mod/solo/css/jquery.dataTables.min.css'));
 
 // fetch groupmode/menu/id for this activity
 $groupmenu = '';

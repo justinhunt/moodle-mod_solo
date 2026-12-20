@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>amd/src/external/datatables.js</location>
+    <name>DataTables</name>
+    <description>Sorting, searching and paging for the report and grading tables.</description>
+    <version>1.13.7</version>
+    <license>MIT</license>
+    <repository>https://github.com/DataTables/DataTables</repository>
+    <copyrights>
+      <copyright>SpryMedia Ltd</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>css/jquery.dataTables.min.css</location>
+    <name>DataTables CSS</name>
+    <description>Stylesheet for DataTables.</description>
+    <version>1.13.7</version>
+    <license>MIT</license>
+    <repository>https://github.com/DataTables/DataTables</repository>
+    <copyrights>
+      <copyright>SpryMedia Ltd</copyright>
+    </copyrights>
+  </library>
+</libraries>

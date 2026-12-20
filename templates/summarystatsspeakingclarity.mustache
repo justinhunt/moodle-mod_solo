@@ -9,9 +9,8 @@
 
 {{^element.frozen}}
     {{#js}}
-        //<script>
-        require(['jquery', 'core/log','https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.3.0/chart.umd.js'],
-        function($, log, chartjs) {
+        require(['jquery', 'core/log', 'core/chartjs'],
+        function($, log, Chart) {
             var make_chart =function(thedata){
                 var ctx = document.getElementById("chart_canvas_speaking_clarity").getContext("2d");
                 var labels=  ['Filled', 'Unfilled'];

@@ -355,7 +355,7 @@ class attempt_renderer extends \plugin_renderer_base {
         $opts['tableid'] = $tableid;
         $opts['tableprops'] = $tableprops;
         $this->page->requires->js_call_amd("mod_solo/datatables", 'init', [$opts]);
-        $this->page->requires->css(new \moodle_url('https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css'));
+        $this->page->requires->css(new \moodle_url('/mod/solo/css/jquery.dataTables.min.css'));
     }
 
     function fetch_recorder_amd($cm) {
