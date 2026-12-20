@@ -27,11 +27,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026120500;
+$plugin->version = 2026122000;
 $plugin->requires = 2023100900; // Requires Moodle 4.3
 $plugin->supported = [403, 503]; // Moodle 4.3 to 5.3.
 $plugin->component = 'mod_solo';
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.0.85 (Build 2026120500)';
+$plugin->release = '1.0.86 (Build 2026122000)';
 
 
