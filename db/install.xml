@@ -75,6 +75,9 @@
         <FIELD NAME="feedbackscheme" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="feedbacklanguage" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="en-US" SEQUENCE="false" COMMENT="the AI feedback language"/>
         <FIELD NAME="sampleanswer" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="aidata1" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="context for the AI instructions, as {ai data1}"/>
+        <FIELD NAME="aidata2" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="context for the AI instructions, as {ai data2}"/>
+        <FIELD NAME="targetlevel" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="target CEFR level, as {level} in the AI instructions"/>
         <FIELD NAME="starrating" TYPE="int" LENGTH="4" NOTNULL="true" UNSIGNED="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="showcefrlevel" TYPE="int" LENGTH="2" NOTNULL="true" UNSIGNED="true" DEFAULT="1" SEQUENCE="false"/>
         <FIELD NAME="showieltslevel" TYPE="int" LENGTH="2" NOTNULL="true" UNSIGNED="true" DEFAULT="0" SEQUENCE="false"/>

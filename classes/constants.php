@@ -108,6 +108,11 @@ const RELEVANCE_EXTREME = 90;
 const RELEVANCE_QUESTION = 2;
 const RELEVANCE_MODEL = 1;
 
+/** @var int How many AI grade and AI feedback instruction presets the site admin can set up. */
+const MAX_AI_PROMPTS = 10;
+/** @var string[] The kinds of AI instruction preset. Their settings are <type>promptheading_<n> and <type>prompt_<n>. */
+const AIPROMPT_TYPES = ['grading', 'feedback'];
+
 //constants for suggest grade
 const SUGGEST_GRADE_NONE = 0;
 const SUGGEST_GRADE_USE = 1;

@@ -863,6 +863,42 @@ $string['markscheme'] = 'AI Grade Instructions';
 $string['markscheme_help'] = 'Instructions to AI on how to grade the student\'s answer.';
 $string['feedbackscheme'] = 'AI Feedback Instructions';
 $string['feedbackscheme_help'] = 'Instructions to AI on how to give feedback on the student\'s answer.';
+$string['markscheme_default_details'] = 'The AI grade instructions a new activity starts with. Teachers can also load a ready-made preset: see the AI instruction presets page.';
+$string['feedbackscheme_default_details'] = 'The AI feedback instructions a new activity starts with. Teachers can also load a ready-made preset: see the AI instruction presets page.';
+$string['aipromptsettings'] = 'AI instruction presets';
+$string['aipromptsettings_desc'] = 'Presets are ready-made AI grade and AI feedback instructions. In the activity settings a teacher picks one from a list to load it into the instructions, and can then change it. Changing a preset here does not change activities that already use it. A preset with no name is not listed.<br>
+The instructions can use these placeholders, which are replaced with the activity\'s settings when the AI grades an attempt: {topic} (the speaking topic), {model answer}, {target words}, {word goal}, {ai data1}, {ai data2}, {level} (the target level) and {feedback language}. The AI is always asked for a score out of 100.';
+$string['gradingprompts'] = 'AI grade instruction presets';
+$string['feedbackprompts'] = 'AI feedback instruction presets';
+$string['gradingpromptheading'] = 'Grade preset {$a}: name';
+$string['gradingprompttext'] = 'Grade preset {$a}: instructions';
+$string['feedbackpromptheading'] = 'Feedback preset {$a}: name';
+$string['feedbackprompttext'] = 'Feedback preset {$a}: instructions';
+$string['gradingprompt1'] = 'Default';
+$string['gradingprompt1_text'] = 'Deduct two marks for each grammar mistake.';
+$string['gradingprompt2'] = 'Answer the speaking topic';
+$string['gradingprompt2_text'] = 'The student was asked to speak about this topic: [{topic}]
+Give up to 50 marks for how fully and relevantly the student answers the topic. Give up to 30 marks for grammar: only deduct marks for mistakes that make the meaning unclear, or that the student repeats. Give up to 20 marks for using a good range of vocabulary for the topic.';
+$string['gradingprompt3'] = 'Short answer (needs the correct answer in AI data 1)';
+$string['gradingprompt3_text'] = 'The correct answer is: [{ai data1}]
+Give 100 marks for a full sentence that has the correct meaning. Give 50 marks for a sentence that has the correct meaning but has mistakes. Give 0 marks for an incorrect answer.';
+$string['gradingprompt4'] = 'Describe the picture (needs what the picture shows in AI data 1)';
+$string['gradingprompt4_text'] = 'The student is describing a picture. The picture shows this scene: [{ai data1}]
+Give 10 marks for each grammatically correct sentence that describes part of the picture. Give 5 marks for a sentence that is almost correct. The score cannot be more than 100.';
+$string['gradingprompt5'] = 'Re-tell the story (needs the story in AI data 1)';
+$string['gradingprompt5_text'] = 'The student is re-telling a story. The story is: [{ai data1}]
+Give 10 marks for each grammatically correct sentence that re-tells part of the story accurately. Give 5 marks for a sentence that is almost correct. The score cannot be more than 100.';
+$string['feedbackprompt1'] = 'Default';
+$string['feedbackprompt1_text'] = 'Explain each grammar mistake simply.';
+$string['feedbackprompt2'] = 'Answer the speaking topic';
+$string['feedbackprompt2_text'] = 'The student was asked to speak about this topic: [{topic}]
+Explain the most important grammar mistakes simply. Suggest one or two ideas about the topic that the student could add next time.';
+$string['feedbackprompt3'] = 'Describe the picture (needs what the picture shows in AI data 1)';
+$string['feedbackprompt3_text'] = 'The student is describing a picture. The picture shows this scene: [{ai data1}]
+Explain major grammar mistakes simply. Suggest any parts of the scene that the student did not describe.';
+$string['feedbackprompt4'] = 'Re-tell the story (needs the story in AI data 1)';
+$string['feedbackprompt4_text'] = 'The student is re-telling a story. The story is: [{ai data1}]
+Explain major grammar mistakes simply. Suggest any parts of the story that the student left out.';
 $string['feedbacklanguage'] = 'AI Feedback Language';
 $string['stats_aigrade'] = 'AI Grade';
 $string['relevance_model'] = 'Relevance - similarity to model answer';

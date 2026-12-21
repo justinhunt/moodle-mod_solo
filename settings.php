@@ -29,6 +29,15 @@ require_once($CFG->dirroot . '/mod/solo/lib.php');
 use mod_solo\constants;
 use mod_solo\utils;
 
+// The settings are split into pages in a Solo category: the general settings (the page core made, so its
+// address, section=modsettingsolo, stays the same) and the AI instruction presets.
+$ADMIN->add('modsettings', new admin_category(
+    'modsettingsolocat',
+    get_string('modulename', constants::M_COMPONENT),
+    $module->is_enabled() === false
+));
+$settings->visiblename = get_string('generalsettings', 'admin');
+
 if ($ADMIN->fulltree) {
 
 
@@ -195,7 +204,7 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext(
         constants::M_COMPONENT . '/markscheme',
         get_string('markscheme', constants::M_COMPONENT),
-        get_string('markscheme_help', constants::M_COMPONENT),
+        get_string('markscheme_default_details', constants::M_COMPONENT),
         'Deduct two marks for each grammar mistake.',
         PARAM_TEXT,
         100
@@ -204,7 +213,7 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext(
         constants::M_COMPONENT . '/feedbackscheme',
         get_string('feedbackscheme', constants::M_COMPONENT),
-        get_string('feedbackscheme_help', constants::M_COMPONENT),
+        get_string('feedbackscheme_default_details', constants::M_COMPONENT),
         'Explain each grammar mistake simply.',
         PARAM_TEXT,
         100
@@ -280,3 +289,49 @@ if ($ADMIN->fulltree) {
     }
 
 }
+$ADMIN->add('modsettingsolocat', $settings);
+
+// AI instruction presets. Teachers load them into an activity's AI grade and feedback instructions.
+$aipromptsettings = new admin_settingpage(
+    'modsettingsoloaiprompts',
+    get_string('aipromptsettings', constants::M_COMPONENT),
+    'moodle/site:config',
+    $module->is_enabled() === false
+);
+if ($ADMIN->fulltree) {
+    $aipromptsettings->add(new admin_setting_heading(
+        constants::M_COMPONENT . '/aipromptsheading',
+        '',
+        get_string('aipromptsettings_desc', constants::M_COMPONENT)
+    ));
+    // The presets that come with Solo. Slots past these start empty.
+    $defaultpresets = ['grading' => 5, 'feedback' => 4];
+    foreach (constants::AIPROMPT_TYPES as $prompttype) {
+        $aipromptsettings->add(new admin_setting_heading(
+            constants::M_COMPONENT . '/' . $prompttype . 'promptsheading',
+            get_string($prompttype . 'prompts', constants::M_COMPONENT),
+            ''
+        ));
+        for ($i = 1; $i <= constants::MAX_AI_PROMPTS; $i++) {
+            $hasdefault = $i <= $defaultpresets[$prompttype];
+            $aipromptsettings->add(new admin_setting_configtext(
+                constants::M_COMPONENT . '/' . $prompttype . 'promptheading_' . $i,
+                get_string($prompttype . 'promptheading', constants::M_COMPONENT, $i),
+                '',
+                $hasdefault ? get_string($prompttype . 'prompt' . $i, constants::M_COMPONENT) : '',
+                PARAM_TEXT
+            ));
+            $aipromptsettings->add(new admin_setting_configtextarea(
+                constants::M_COMPONENT . '/' . $prompttype . 'prompt_' . $i,
+                get_string($prompttype . 'prompttext', constants::M_COMPONENT, $i),
+                '',
+                $hasdefault ? get_string($prompttype . 'prompt' . $i . '_text', constants::M_COMPONENT) : '',
+                PARAM_RAW
+            ));
+        }
+    }
+}
+$ADMIN->add('modsettingsolocat', $aipromptsettings);
+
+// Both pages are in the category, so core must not add the general page a second time.
+$settings = null;

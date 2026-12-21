@@ -2544,6 +2544,43 @@ class utils
         ];
     }
 
+    /**
+     * The AI instruction presets the site admin has set up, for a preset select menu.
+     *
+     * Slots without a name are left out. The first option, 0, means "no preset".
+     *
+     * @param string $prompttype grading or feedback, one of constants::AIPROMPT_TYPES
+     * @return array preset number => preset name
+     */
+    public static function get_aiprompt_options(string $prompttype): array {
+        $options = [0 => '--'];
+        if (!in_array($prompttype, constants::AIPROMPT_TYPES, true)) {
+            return $options;
+        }
+        $config = get_config(constants::M_COMPONENT);
+        for ($i = 1; $i <= constants::MAX_AI_PROMPTS; $i++) {
+            $heading = trim($config->{$prompttype . 'promptheading_' . $i} ?? '');
+            if ($heading !== '') {
+                $options[$i] = format_string($heading);
+            }
+        }
+        return $options;
+    }
+
+    /**
+     * The text of one AI instruction preset.
+     *
+     * @param string $prompttype grading or feedback, one of constants::AIPROMPT_TYPES
+     * @param int $promptid the preset number, 1 to constants::MAX_AI_PROMPTS
+     * @return string the instructions, or '' if there is no such preset
+     */
+    public static function get_aiprompt_text(string $prompttype, int $promptid): string {
+        if (!in_array($prompttype, constants::AIPROMPT_TYPES, true) || $promptid < 1 || $promptid > constants::MAX_AI_PROMPTS) {
+            return '';
+        }
+        return (string) get_config(constants::M_COMPONENT, $prompttype . 'prompt_' . $promptid);
+    }
+
     public static function get_aifeedback_lang_options()
     {
         $otherlangs = [

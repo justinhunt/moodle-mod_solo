@@ -714,5 +714,23 @@ function xmldb_solo_upgrade($oldversion)
         upgrade_mod_savepoint(true, $newversion, 'solo');
     }
 
+    // Context for placeholders in the AI grade and feedback instructions: {ai data1}, {ai data2} and {level}.
+    // Existing instructions are not changed.
+    $newversion = 2026122100;
+    if ($oldversion < $newversion) {
+        $table = new xmldb_table(constants::M_TABLE);
+        $fields = [
+            new xmldb_field('aidata1', XMLDB_TYPE_TEXT, null, null, null, null, null, 'sampleanswer'),
+            new xmldb_field('aidata2', XMLDB_TYPE_TEXT, null, null, null, null, null, 'aidata1'),
+            new xmldb_field('targetlevel', XMLDB_TYPE_CHAR, '10', null, null, null, null, 'aidata2'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_mod_savepoint(true, $newversion, 'solo');
+    }
+
     return true;
 }
