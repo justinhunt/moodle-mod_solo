@@ -112,6 +112,27 @@ const RELEVANCE_MODEL = 1;
 const MAX_AI_PROMPTS = 10;
 /** @var string[] The kinds of AI instruction preset. Their settings are <type>promptheading_<n> and <type>prompt_<n>. */
 const AIPROMPT_TYPES = ['grading', 'feedback'];
+/** @var string[] Target levels an activity can set, stored value => the text {level} is replaced with. */
+const TARGETLEVELS = [
+    'PREA1' => 'Pre-A1',
+    'A1' => 'A1',
+    'A2' => 'A2',
+    'B1' => 'B1',
+    'B2' => 'B2',
+    'C1' => 'C1',
+    'C2' => 'C2',
+];
+/** @var string[] Placeholders in the AI grade and feedback instructions => the activity setting each is filled from. */
+const AI_PLACEHOLDERS = [
+    '{topic}' => 'speakingtopic',
+    '{model answer}' => 'modelanswer',
+    '{target words}' => 'targetwords',
+    '{word goal}' => 'gradewordgoal',
+    '{ai data1}' => 'aidata1',
+    '{ai data2}' => 'aidata2',
+    '{level}' => 'targetlevel',
+    '{feedback language}' => 'feedbacklanguage',
+];
 
 //constants for suggest grade
 const SUGGEST_GRADE_NONE = 0;

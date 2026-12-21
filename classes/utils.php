@@ -689,6 +689,8 @@ class utils
             $instructions->maxmarks = $maxmarks;
             $instructions->questiontext = strip_tags($moduleinstance->speakingtopic);
             $instructions->modeltext = '';
+            // Fill in any placeholders ({topic}, {level}, ...) from the activity's settings.
+            $instructions = self::prepare_ai_instructions($instructions, $moduleinstance, $moduleinstance->ttslanguage);
             $isspeech = !self::is_textonlysubmission($moduleinstance);
             $aigraderesults = self::fetch_ai_grade(
                 $token,
@@ -1481,7 +1483,17 @@ class utils
 
         // AI Grade
         if (isset($agoptions->aigradeitem) && $agoptions->aigradeitem == constants::AIGRADE_USE && $attempt->aigrade !== null) {
-            $aglog[] = "AI Grade% = is calculated from the following guideline: \"$moduleinstance->markscheme\"";
+            // Log the guideline as the AI was given it, with its placeholders filled in.
+            $loginstructions = (object) [
+                'markscheme' => $moduleinstance->markscheme,
+                'feedbacklanguage' => self::fetch_feedback_language($moduleinstance, $attempt),
+            ];
+            $markscheme = self::prepare_ai_instructions(
+                $loginstructions,
+                $moduleinstance,
+                $moduleinstance->ttslanguage
+            )->markscheme;
+            $aglog[] = "AI Grade% = is calculated from the following guideline: \"$markscheme\"";
             $aglog[] = "AI Grade% = is $attempt->aigrade%";
             $aigraderatio = $attempt->aigrade * .01;
         } else {
@@ -2579,6 +2591,164 @@ class utils
             return '';
         }
         return (string) get_config(constants::M_COMPONENT, $prompttype . 'prompt_' . $promptid);
+    }
+
+    /**
+     * The target level options for the activity settings.
+     *
+     * @return array stored value => label, starting with '' for no level
+     */
+    public static function get_targetlevel_options(): array {
+        return ['' => get_string('targetlevel_none', constants::M_COMPONENT)] + constants::TARGETLEVELS;
+    }
+
+    /**
+     * The placeholders that a text uses, from constants::AI_PLACEHOLDERS.
+     *
+     * Only the exact tokens count: any other text in braces is not a placeholder.
+     *
+     * @param string|null $text AI grade or feedback instructions
+     * @return string[] the placeholders found, in the order of constants::AI_PLACEHOLDERS
+     */
+    public static function find_ai_placeholders(?string $text): array {
+        $found = [];
+        if ($text === null || $text === '') {
+            return $found;
+        }
+        foreach (array_keys(constants::AI_PLACEHOLDERS) as $placeholder) {
+            if (strpos($text, $placeholder) !== false) {
+                $found[] = $placeholder;
+            }
+        }
+        return $found;
+    }
+
+    /**
+     * The feedback language as the AI instructions' {feedback language} placeholder says it.
+     *
+     * A language name, such as "Japanese". When feedback is in the activity language (or none is set), it is
+     * "easy" and the activity language, such as "easy English", so that a learner can follow it. Only the
+     * placeholder says this: instructions that do not use it are sent as they are.
+     *
+     * @param string|null $feedbacklanguage a language code such as ja-JP, after the student's native language preference
+     * @param string|null $targetlanguage the activity language code, such as en-US
+     * @return string
+     */
+    public static function fetch_feedback_language_for_prompt(?string $feedbacklanguage, ?string $targetlanguage): string {
+        $feedbacklanguage = (string) $feedbacklanguage;
+        $targetlanguage = (string) $targetlanguage;
+        if ($targetlanguage === '') {
+            return \mod_solo\local\aiprompts::language_name($feedbacklanguage);
+        }
+        // This is prompt text, which is in English like the rest of the prompt, so it is not a language string.
+        $easy = 'easy ' . \mod_solo\local\aiprompts::language_name($targetlanguage);
+        // The '0' value is the "--" option: no feedback language.
+        if ($feedbacklanguage === '' || $feedbacklanguage === '0') {
+            return $easy;
+        }
+        // Compare the base language, so that en-GB and en-US count as the same.
+        $basefeedback = strtolower(explode('-', str_replace('_', '-', $feedbacklanguage))[0]);
+        $basetarget = strtolower(explode('-', str_replace('_', '-', $targetlanguage))[0]);
+        if ($basefeedback === $basetarget) {
+            return $easy;
+        }
+        return \mod_solo\local\aiprompts::language_name($feedbacklanguage);
+    }
+
+    /**
+     * Fill in the placeholders in AI grade and feedback instructions from the activity's settings.
+     *
+     * Only the exact tokens in constants::AI_PLACEHOLDERS are replaced, in one pass, so a setting that itself
+     * contains a token is not filled in again. Instructions without placeholders are returned unchanged, so an
+     * activity that does not use them sends the AI exactly what it did before. An empty setting becomes ''.
+     *
+     * @param \stdClass $instructions markscheme, feedbackscheme and feedbacklanguage (a code); other fields are kept
+     * @param \stdClass $source the activity's settings: speakingtopic, modelanswer, targetwords, gradewordgoal,
+     *     aidata1, aidata2, targetlevel. The module instance, or the same fields from the settings form.
+     * @param string|null $targetlanguage the activity language code, such as en-US
+     * @return \stdClass a copy of $instructions with markscheme and feedbackscheme filled in
+     */
+    public static function prepare_ai_instructions(\stdClass $instructions, \stdClass $source, ?string $targetlanguage): \stdClass {
+        $prepared = clone $instructions;
+        $texts = ['markscheme', 'feedbackscheme'];
+        $used = [];
+        foreach ($texts as $field) {
+            $used = array_merge($used, self::find_ai_placeholders($prepared->{$field} ?? null));
+        }
+        if (!$used) {
+            return $prepared;
+        }
+
+        $value = function (string $field) use ($source): string {
+            return trim((string) ($source->{$field} ?? ''));
+        };
+        $targetwords = preg_split('/[,\r\n]+/', $value('targetwords'), -1, PREG_SPLIT_NO_EMPTY);
+        $targetwords = array_unique(array_filter(array_map('trim', $targetwords), 'strlen'));
+        $replacements = [
+            '{topic}' => trim(strip_tags($value('speakingtopic'))),
+            '{model answer}' => $value('modelanswer'),
+            '{target words}' => implode(', ', $targetwords),
+            '{word goal}' => (string) (int) $value('gradewordgoal'),
+            '{ai data1}' => $value('aidata1'),
+            '{ai data2}' => $value('aidata2'),
+            '{level}' => constants::TARGETLEVELS[$value('targetlevel')] ?? '',
+            '{feedback language}' => self::fetch_feedback_language_for_prompt(
+                $prepared->feedbacklanguage ?? '',
+                $targetlanguage
+            ),
+        ];
+        foreach ($texts as $field) {
+            if (isset($prepared->{$field}) && $prepared->{$field} !== '') {
+                $prepared->{$field} = strtr($prepared->{$field}, $replacements);
+            }
+        }
+        return $prepared;
+    }
+
+    /**
+     * Check the AI instruction settings: the target level, and that every placeholder the instructions use has a
+     * setting to fill it from.
+     *
+     * For the activity settings form and the setup tab. A placeholder whose setting is empty would reach the AI as
+     * nothing, so the form is not saved until the setting is filled in or the placeholder removed. {word goal} and
+     * {feedback language} always have a value. A setting that is not in the form data is not checked.
+     *
+     * @param array $data the submitted form data
+     * @return array form element name => error message
+     */
+    public static function validate_ai_settings(array $data): array {
+        // The settings that can be empty, and the string of each one's label in the form.
+        $labels = [
+            'speakingtopic' => 'speakingtopic',
+            'modelanswer' => 'modelanswer',
+            'targetwords' => 'topictargetwords',
+            'aidata1' => 'aidata1',
+            'aidata2' => 'aidata2',
+            'targetlevel' => 'targetlevel',
+        ];
+        $errors = [];
+        if (!empty($data['targetlevel']) && !array_key_exists($data['targetlevel'], constants::TARGETLEVELS)) {
+            $errors['targetlevel'] = get_string('invaliddata', 'error');
+        }
+        foreach (['markscheme', 'feedbackscheme'] as $instructionsfield) {
+            $messages = [];
+            foreach (self::find_ai_placeholders($data[$instructionsfield] ?? '') as $placeholder) {
+                $source = constants::AI_PLACEHOLDERS[$placeholder];
+                if (!isset($labels[$source]) || !array_key_exists($source, $data)) {
+                    continue;
+                }
+                if (trim((string) $data[$source]) === '') {
+                    $messages[] = get_string('placeholderneedsfield', constants::M_COMPONENT, [
+                        'placeholder' => $placeholder,
+                        'field' => get_string($labels[$source], constants::M_COMPONENT),
+                    ]);
+                }
+            }
+            if ($messages) {
+                $errors[$instructionsfield] = implode(' ', $messages);
+            }
+        }
+        return $errors;
     }
 
     public static function get_aifeedback_lang_options()
@@ -3733,7 +3903,10 @@ class utils
         */
 
         // AI grading options
-        // how to give marks to student
+        // A preset menu loads ready-made grade instructions into the box below it (amd/src/aiprompt.js).
+        self::add_aiprompt_preset_select($mform, 'grading', 'markscheme');
+
+        // How to give marks to the student.
         $mform->addElement(
             'textarea',
             'markscheme',
@@ -3744,7 +3917,8 @@ class utils
         $mform->setDefault('markscheme', get_config(constants::M_COMPONENT, 'markscheme'));
         $mform->addHelpButton('markscheme', 'markscheme', constants::M_COMPONENT);
 
-        // how to give feedback to student
+        // How to give feedback to the student, with its preset menu.
+        self::add_aiprompt_preset_select($mform, 'feedback', 'feedbackscheme');
         $mform->addElement(
             'textarea',
             'feedbackscheme',
@@ -3759,6 +3933,27 @@ class utils
         $langoptions = self::get_aifeedback_lang_options();
         $mform->addElement('select', 'feedbacklanguage', get_string('feedbacklanguage', constants::M_COMPONENT), $langoptions);
         $mform->setDefault('feedbacklanguage', $config->feedbacklanguage);
+
+        // Settings the AI instructions can use as placeholders: {level}, {ai data1} and {ai data2}.
+        $mform->addElement(
+            'select',
+            'targetlevel',
+            get_string('targetlevel', constants::M_COMPONENT),
+            self::get_targetlevel_options()
+        );
+        $mform->setType('targetlevel', PARAM_ALPHANUM);
+        $mform->setDefault('targetlevel', '');
+        $mform->addHelpButton('targetlevel', 'targetlevel', constants::M_COMPONENT);
+        foreach (['aidata1', 'aidata2'] as $aidatafield) {
+            $mform->addElement(
+                'textarea',
+                $aidatafield,
+                get_string($aidatafield, constants::M_COMPONENT),
+                ['rows' => 3, 'cols' => 60]
+            );
+            $mform->setType($aidatafield, PARAM_TEXT);
+            $mform->addHelpButton($aidatafield, $aidatafield, constants::M_COMPONENT);
+        }
 
         // bonus points
         for ($bonusno = 1; $bonusno <= 4; $bonusno++) {
@@ -3813,7 +4008,37 @@ class utils
         $props['feedbacklanguageid'] = '#id_feedbacklanguage';
         $props['contextid'] = $context->id;
         $PAGE->requires->js_call_amd(constants::M_COMPONENT . '/aigradepreview', 'init', [$props]);
+        $PAGE->requires->js_call_amd(constants::M_COMPONENT . '/aiprompt', 'init', [['contextid' => $context->id]]);
     } //end of add_mform_elements
+
+    /**
+     * Add a menu of AI instruction presets, which loads the chosen preset into an instructions box.
+     *
+     * The menu is not an activity setting: it is not saved, and it starts at "--" each time the form opens. The
+     * site default instructions for a new activity go in data-default, so that replacing them does not need a
+     * confirmation. Anything else in the box does.
+     *
+     * @param \MoodleQuickForm $mform
+     * @param string $prompttype grading or feedback, one of constants::AIPROMPT_TYPES
+     * @param string $target the name of the instructions box the preset is loaded into
+     */
+    protected static function add_aiprompt_preset_select($mform, string $prompttype, string $target) {
+        $name = $prompttype . 'preset';
+        $mform->addElement(
+            'select',
+            $name,
+            get_string($name, constants::M_COMPONENT),
+            self::get_aiprompt_options($prompttype),
+            [
+                'data-solo-aiprompt' => $prompttype,
+                'data-target' => 'id_' . $target,
+                'data-default' => (string) get_config(constants::M_COMPONENT, $target),
+            ]
+        );
+        $mform->setType($name, PARAM_INT);
+        $mform->setDefault($name, 0);
+        $mform->addHelpButton($name, 'aipromptpreset', constants::M_COMPONENT);
+    }
 
 
 

@@ -803,6 +803,19 @@ function mod_solo_grading_areas_list()
 }
 
 /**
+ * The text of an AI instruction preset, for the preset menus in the activity settings (amd/src/aiprompt.js).
+ *
+ * @param array $args context, promptid (the preset number) and prompttype (grading or feedback)
+ * @return string the preset's instructions, or '' if there is no such preset
+ */
+function mod_solo_output_fragment_ai_prompt($args) {
+    require_capability('moodle/course:manageactivities', $args['context']);
+    $promptid = clean_param($args['promptid'] ?? 0, PARAM_INT);
+    $prompttype = clean_param($args['prompttype'] ?? '', PARAM_ALPHA);
+    return \mod_solo\utils::get_aiprompt_text($prompttype, $promptid);
+}
+
+/**
  * Displays the solo popup window for grading.
  *
  * @param array $args List of named arguments for the fragment loader.

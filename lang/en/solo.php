@@ -860,9 +860,11 @@ $string['sampleanswer'] = 'Sample Answer';
 $string['sampleanswerinstructions'] = 'The sample answer is to help you test the AI grade and feedback instructions in the autograding section above. Enter a sample answer that is similar to a real student response, and press \'evaluate\', to see how AI responds.';
 $string['sampleanswer_help'] = 'Enter an answer that is similar to a real student response, and see how AI handles it.';
 $string['markscheme'] = 'AI Grade Instructions';
-$string['markscheme_help'] = 'Instructions to AI on how to grade the student\'s answer.';
+$string['markscheme_help'] = 'Instructions to AI on how to grade the student\'s answer. The AI gives a score out of 100.<br>
+You can use these placeholders, which are replaced with this activity\'s settings when the AI grades an attempt: {topic} (the speaking topic), {model answer}, {target words}, {word goal}, {ai data1}, {ai data2}, {level} (the target level) and {feedback language}.';
 $string['feedbackscheme'] = 'AI Feedback Instructions';
-$string['feedbackscheme_help'] = 'Instructions to AI on how to give feedback on the student\'s answer.';
+$string['feedbackscheme_help'] = 'Instructions to AI on how to give feedback on the student\'s answer.<br>
+You can use these placeholders, which are replaced with this activity\'s settings when the AI grades an attempt: {topic} (the speaking topic), {model answer}, {target words}, {word goal}, {ai data1}, {ai data2}, {level} (the target level) and {feedback language}. {feedback language} is the feedback language, or "easy" plus the activity language when they are the same.';
 $string['markscheme_default_details'] = 'The AI grade instructions a new activity starts with. Teachers can also load a ready-made preset: see the AI instruction presets page.';
 $string['feedbackscheme_default_details'] = 'The AI feedback instructions a new activity starts with. Teachers can also load a ready-made preset: see the AI instruction presets page.';
 $string['aipromptsettings'] = 'AI instruction presets';
@@ -899,6 +901,21 @@ Explain major grammar mistakes simply. Suggest any parts of the scene that the s
 $string['feedbackprompt4'] = 'Re-tell the story (needs the story in AI data 1)';
 $string['feedbackprompt4_text'] = 'The student is re-telling a story. The story is: [{ai data1}]
 Explain major grammar mistakes simply. Suggest any parts of the story that the student left out.';
+$string['gradingpreset'] = 'AI grade instructions preset';
+$string['feedbackpreset'] = 'AI feedback instructions preset';
+$string['aipromptpreset'] = 'Preset';
+$string['aipromptpreset_help'] = 'Choose a preset to load ready-made instructions into the box below. You can then change them. The menu itself is not saved: it only loads text. Presets are set up by the site administrator.';
+$string['aipromptreplace_title'] = 'Replace the instructions?';
+$string['aipromptreplace'] = 'The preset will replace the instructions that are in the box now.';
+$string['aipromptreplace_button'] = 'Replace';
+$string['targetlevel'] = 'Target level';
+$string['targetlevel_help'] = 'The CEFR level the activity is aimed at. It is used only where the AI grade or feedback instructions contain the {level} placeholder.';
+$string['targetlevel_none'] = 'Not set';
+$string['aidata1'] = 'AI data 1';
+$string['aidata1_help'] = 'Information for the AI that students do not see, such as what a picture shows, the story being re-told, or the correct answer. It is used only where the AI grade or feedback instructions contain the {ai data1} placeholder.';
+$string['aidata2'] = 'AI data 2';
+$string['aidata2_help'] = 'More information for the AI that students do not see. It is used only where the AI grade or feedback instructions contain the {ai data2} placeholder.';
+$string['placeholderneedsfield'] = 'These instructions use {$a->placeholder}, but "{$a->field}" is empty.';
 $string['feedbacklanguage'] = 'AI Feedback Language';
 $string['stats_aigrade'] = 'AI Grade';
 $string['relevance_model'] = 'Relevance - similarity to model answer';

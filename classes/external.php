@@ -541,6 +541,14 @@ class mod_solo_external extends external_api
                 'feedbackscheme' => new external_value(PARAM_TEXT, 'The AI Prompt'),
                 'feedbacklanguage' => new external_value(PARAM_TEXT, 'The language of feedback'),
                 'contextid' => new external_value(PARAM_INT, 'The course or module context of the settings form'),
+                // The settings the instructions' placeholders are filled from, as they are in the form (maybe unsaved).
+                'speakingtopic' => new external_value(PARAM_TEXT, 'For {topic}: the speaking topic', VALUE_DEFAULT, ''),
+                'modelanswer' => new external_value(PARAM_TEXT, 'For {model answer}', VALUE_DEFAULT, ''),
+                'targetwords' => new external_value(PARAM_TEXT, 'For {target words}', VALUE_DEFAULT, ''),
+                'gradewordgoal' => new external_value(PARAM_INT, 'For {word goal}', VALUE_DEFAULT, 0),
+                'aidata1' => new external_value(PARAM_TEXT, 'For {ai data1}', VALUE_DEFAULT, ''),
+                'aidata2' => new external_value(PARAM_TEXT, 'For {ai data2}', VALUE_DEFAULT, ''),
+                'targetlevel' => new external_value(PARAM_ALPHANUM, 'For {level}: the target level', VALUE_DEFAULT, ''),
             ]
         );
 
@@ -555,6 +563,14 @@ class mod_solo_external extends external_api
      * @param string $markscheme
      * @param string $feedbackscheme
      * @param string $feedbacklanguage
+     * @param int $contextid
+     * @param string $speakingtopic for {topic}
+     * @param string $modelanswer for {model answer}
+     * @param string $targetwords for {target words}
+     * @param int $gradewordgoal for {word goal}
+     * @param string $aidata1 for {ai data1}
+     * @param string $aidata2 for {ai data2}
+     * @param string $targetlevel for {level}
      * @return array $contentobject
      */
     public static function fetch_ai_grade(
@@ -566,7 +582,14 @@ class mod_solo_external extends external_api
         $markscheme,
         $feedbackscheme,
         $feedbacklanguage,
-        $contextid
+        $contextid,
+        $speakingtopic = '',
+        $modelanswer = '',
+        $targetwords = '',
+        $gradewordgoal = 0,
+        $aidata1 = '',
+        $aidata2 = '',
+        $targetlevel = ''
     ) {
         $params = self::validate_parameters(self::fetch_ai_grade_parameters(), [
             'region' => $region,
@@ -578,6 +601,13 @@ class mod_solo_external extends external_api
             'feedbackscheme' => $feedbackscheme,
             'feedbacklanguage' => $feedbacklanguage,
             'contextid' => $contextid,
+            'speakingtopic' => $speakingtopic,
+            'modelanswer' => $modelanswer,
+            'targetwords' => $targetwords,
+            'gradewordgoal' => $gradewordgoal,
+            'aidata1' => $aidata1,
+            'aidata2' => $aidata2,
+            'targetlevel' => $targetlevel,
         ]);
         $region = $params['region'];
         $targetlanguage = $params['targetlanguage'];
@@ -622,6 +652,14 @@ class mod_solo_external extends external_api
             $instructions->maxmarks = $maxmarks;
             $instructions->questiontext = $questiontext;
             $instructions->modeltext = '';
+
+            // Fill in the placeholders from the settings form, so the teacher tests what students will get.
+            $source = new \stdClass();
+            $sourcefields = ['speakingtopic', 'modelanswer', 'targetwords', 'gradewordgoal', 'aidata1', 'aidata2', 'targetlevel'];
+            foreach ($sourcefields as $field) {
+                $source->{$field} = $params[$field];
+            }
+            $instructions = utils::prepare_ai_instructions($instructions, $source, $targetlanguage);
 
             // At this point we do not have a module instance to help us establish if its text only, assume its speech
             $isspeech = true;

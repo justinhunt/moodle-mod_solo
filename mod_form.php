@@ -141,6 +141,7 @@ class mod_solo_mod_form extends moodleform_mod
     public function validation($data, $files)
     {
         $errors = parent::validation($data, $files);
+        $errors = array_merge($errors, utils::validate_ai_settings($data));
 
         if (!empty($data['viewend'])) {
             if ($data['viewend'] < $data['viewstart']) {

@@ -37,6 +37,18 @@ var Selectors = {
 };
 
 /**
+ * The value of a field in the settings form, or '' if the form has no such field.
+ *
+ * @param {HTMLFormElement} form
+ * @param {String} name the field's name
+ * @return {String}
+ */
+const fieldValue = (form, name) => {
+    const field = form.elements.namedItem(name);
+    return field && typeof field.value === 'string' ? field.value : '';
+};
+
+/**
  * Initialise the format chooser.
  */
 export const init = (props) => {
@@ -95,13 +107,21 @@ export const init = (props) => {
             args: {
                 region: region.value,
                 targetlanguage: targetlanguage.value,
-                questiontext: '',//questiontext.value,
+                questiontext: fieldValue(form, 'speakingtopic'),
                 studentresponse: sampleanswer.value,
                 markscheme: markscheme.value,
                 maxmarks: 100,
                 feedbackscheme: feedbackscheme.value,
                 feedbacklanguage: feedbacklanguage.value,
                 contextid: props.contextid,
+                // The settings the instructions' placeholders are filled from, as they are in the form now.
+                speakingtopic: fieldValue(form, 'speakingtopic'),
+                modelanswer: fieldValue(form, 'modelanswer'),
+                targetwords: fieldValue(form, 'targetwords'),
+                gradewordgoal: parseInt(fieldValue(form, 'gradewordgoal'), 10) || 0,
+                aidata1: fieldValue(form, 'aidata1'),
+                aidata2: fieldValue(form, 'aidata2'),
+                targetlevel: fieldValue(form, 'targetlevel'),
             },
             async: false
         }])[0].then(function(airesponse) {
