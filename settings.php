@@ -305,7 +305,7 @@ if ($ADMIN->fulltree) {
         get_string('aipromptsettings_desc', constants::M_COMPONENT)
     ));
     // The presets that come with Solo. Slots past these start empty.
-    $defaultpresets = ['grading' => 5, 'feedback' => 4];
+    $defaultpresets = ['grading' => 5, 'feedback' => 5];
     foreach (constants::AIPROMPT_TYPES as $prompttype) {
         $aipromptsettings->add(new admin_setting_heading(
             constants::M_COMPONENT . '/' . $prompttype . 'promptsheading',

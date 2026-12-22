@@ -895,11 +895,14 @@ $string['feedbackprompt1_text'] = 'Explain each grammar mistake simply.';
 $string['feedbackprompt2'] = 'Answer the speaking topic';
 $string['feedbackprompt2_text'] = 'The student was asked to speak about this topic: [{topic}]
 Explain the most important grammar mistakes simply. Suggest one or two ideas about the topic that the student could add next time.';
-$string['feedbackprompt3'] = 'Describe the picture (needs what the picture shows in AI data 1)';
-$string['feedbackprompt3_text'] = 'The student is describing a picture. The picture shows this scene: [{ai data1}]
+$string['feedbackprompt3'] = 'Short answer (needs the correct answer in AI data 1)';
+$string['feedbackprompt3_text'] = 'The correct answer is: [{ai data1}]
+Tell the student whether their answer has the correct meaning. If it does not, explain simply what the correct answer is. Explain any grammar mistakes simply, and show the answer as one correct full sentence.';
+$string['feedbackprompt4'] = 'Describe the picture (needs what the picture shows in AI data 1)';
+$string['feedbackprompt4_text'] = 'The student is describing a picture. The picture shows this scene: [{ai data1}]
 Explain major grammar mistakes simply. Suggest any parts of the scene that the student did not describe.';
-$string['feedbackprompt4'] = 'Re-tell the story (needs the story in AI data 1)';
-$string['feedbackprompt4_text'] = 'The student is re-telling a story. The story is: [{ai data1}]
+$string['feedbackprompt5'] = 'Re-tell the story (needs the story in AI data 1)';
+$string['feedbackprompt5_text'] = 'The student is re-telling a story. The story is: [{ai data1}]
 Explain major grammar mistakes simply. Suggest any parts of the story that the student left out.';
 $string['gradingpreset'] = 'AI grade instructions preset';
 $string['feedbackpreset'] = 'AI feedback instructions preset';
