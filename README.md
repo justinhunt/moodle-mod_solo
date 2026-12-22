@@ -26,6 +26,7 @@ speaking assessments (e.g. placement tests), and short essay writing tasks with 
 - [The speaking topic](#the-speaking-topic)
 - [The activity steps](#the-activity-steps)
 - [Auto-grading](#auto-grading)
+- [AI grade and feedback instructions](#ai-grade-and-feedback-instructions)
 - [Reports and tabs](#reports-and-tabs)
 - [Mobile support](#mobile-support)
 - [Privacy](#privacy)
@@ -57,11 +58,15 @@ for how to obtain them.
 
 ## Site configuration
 
-Settings live under **Site administration → Plugins → Activity modules → Poodll Solo**:
+Settings live under **Site administration → Plugins → Activity modules → Poodll Solo**, on two
+pages. **General settings**:
 
 - **API user / API secret** Without these the plugin will not function.
 - **AWS region**  The AWS region processing and data storage take place in, - - **Cloud Poodll server** The default is fine. Users with AWS region Ningxia in China should use cloud.poodll.cn
 - **Enable native language** — lets a student choose their own language for AI feedback.
+
+**AI instruction presets** holds up to 10 AI grade and 10 AI feedback instruction presets, each with
+a name and its instructions. See [AI grade and feedback instructions](#ai-grade-and-feedback-instructions).
 
 ## The speaking topic
 
@@ -98,6 +103,44 @@ The grade is built from a configurable formula, combining:
 Each component's weighting is set on the activity's grading settings page. Alongside the grade,
 students receive suggested grammar corrections and other AI feedback on their submission.
 Teachers can review and override any grade from the Grades tab.
+
+## AI grade and feedback instructions
+
+Each activity has **AI Grade Instructions** (how the AI scores the answer, out of 100) and **AI
+Feedback Instructions** (what feedback the AI gives the student). New activities start with the
+site defaults from General settings.
+
+**Presets.** Above each box a **Preset** menu loads ready-made instructions, which the teacher can
+then change. If the box holds instructions the teacher has written, Solo asks before replacing them.
+The menu only loads text: changing a preset later does not change activities that used it. Solo
+ships with presets for answering the speaking topic, a short answer, describing a picture and
+re-telling a story; the site admin can edit them and add their own on the AI instruction presets
+page. A preset with no name is not listed. Grade preset 3 and feedback preset 3 (and so on) are
+meant to be used as a pair.
+
+**Placeholders.** The instructions can contain these placeholders, which are replaced with the
+activity's settings when an attempt is graded:
+
+| Placeholder | Replaced with |
+|---|---|
+| `{topic}` | the speaking topic, as plain text |
+| `{model answer}` | the model answer |
+| `{target words}` | the target words, separated by commas |
+| `{word goal}` | the total words goal |
+| `{ai data1}`, `{ai data2}` | the AI data 1 and AI data 2 settings |
+| `{level}` | the target level (Pre-A1, A1 … C2) |
+| `{feedback language}` | the AI feedback language, such as "Japanese"; when feedback is in the activity language, "easy" plus that language, such as "easy English" |
+
+**AI data 1 / AI data 2** hold information for the AI that students do not see, such as what a
+picture shows, the story being re-told, or the correct answer. **Target level** is the CEFR level the
+activity is aimed at. Both are used only through their placeholders.
+
+The settings form will not save instructions that use a placeholder whose setting is empty, such as
+`{ai data1}` with no AI data 1. The **Evaluate** button tests the instructions against a sample
+answer with the settings as they are in the form, before they are saved.
+
+Instructions without placeholders are sent to the AI unchanged, so activities made before
+placeholders existed grade exactly as they did.
 
 ## Reports and tabs
 

@@ -1,3 +1,10 @@
+1.0.87 (Build 2026122100)
+- Added AI instruction presets: in the activity settings and the Setup tab, a teacher can load ready-made AI grade and AI feedback instructions from a menu. Site admins set up to 10 of each under Poodll Solo > AI instruction presets. Presets for answering the speaking topic, a short answer, describing a picture and re-telling a story are included
+- Added placeholders for the AI grade and feedback instructions: {topic}, {model answer}, {target words}, {word goal}, {ai data1}, {ai data2}, {level} and {feedback language} are replaced with the activity's settings when an attempt is graded
+- Added Target level (CEFR), AI data 1 and AI data 2 activity settings, for the {level}, {ai data1} and {ai data2} placeholders
+- The Evaluate button in the activity settings now uses the settings as they are in the form, including the speaking topic
+- Existing activities are not changed: instructions without placeholders are sent to the AI exactly as before
+
 1.0.86 (Build 2026122000)
 - Removed the Google Fonts (Roboto) import and the unused transcript-editor styles, so the site no longer loads fonts from a CDN
 - Load DataTables and Chart.js locally instead of from CDNs
