@@ -97,6 +97,7 @@ final class aiinstructions_test extends \advanced_testcase {
     /**
      * Instructions without placeholders are not changed, so the prompt sent is byte for byte what it was.
      *
+     * @dataProvider no_placeholder_provider
      * @param string $markscheme
      * @param string $feedbackscheme
      */
@@ -188,6 +189,7 @@ final class aiinstructions_test extends \advanced_testcase {
     /**
      * What {feedback language} becomes for each feedback language setting.
      *
+     * @dataProvider feedback_language_provider
      * @param string|null $feedbacklanguage
      * @param string|null $targetlanguage
      * @param string $expected
